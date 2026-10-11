@@ -1,0 +1,28 @@
+# 依存と Action の自動更新。cooldown で公開直後の版を避ける（Shai-Hulud 型の攻撃対策）
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
+
+  - package-ecosystem: pip
+    directory: "/examples/python-api"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: npm
+    directory: "/examples/ts-api"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import {
+  BadRequest,
+  DocumentRepository,
+  Forbidden,
+  MAX_PAGE_SIZE,
+  NotFound,
+  applyProfileUpdate,
+  changeUserRole,
+  clampLimit,
+  getDocument,
+  rejectOperatorInjection,
+  requiresRole,
+  type Principal,
+} from "../src/authz.ts";
+
+const alice: Principal = { userId: "u1001", tenantId: "t1", roles: new Set(["member"]) };
+const otherTenant: Principal = { userId: "u1001", tenantId: "t2", roles: new Set(["member"]) };
+const admin: Principal = { userId: "u9000", tenantId: "t1", roles: new Set(["admin"]) };
+
+const repo = (): DocumentRepository =>
+  new DocumentRepository([
+    { docId: "8971", ownerId: "u1001", tenantId: "t1", title: "alice secret" },
+    { docId: "8972", ownerId: "u1002", tenantId: "t1", title: "bob secret" },
+  ]);
+
+describe("API1 BOLA", () => {
+  it("owner can read", () => assert.equal(getDocument(repo(), alice, "8971").title, "alice secret"));
+  it("ID tampering returns NotFound", () => assert.throws(() => getDocument(repo(), alice, "8972"), NotFound));
+  it("same user id in another tenant is denied", () =>
+    assert.throws(() => getDocument(repo(), otherTenant, "8971"), NotFound));
+});
+
+describe("API3 BOPLA", () => {
+  it("updates allowed fields", () =>
+    assert.deepEqual(applyProfileUpdate({ displayName: "a", role: "member" }, { displayName: "b" }), {
+      displayName: "b",
+      role: "member",
+    }));
+  it("rejects role escalation", () =>
+    assert.throws(() => applyProfileUpdate({ role: "member" }, { role: "admin" }), BadRequest));
+  it("rejects __proto__ style keys too", () =>
+    assert.throws(() => applyProfileUpdate({}, JSON.parse('{"__proto__": {"isAdmin": true}}')), BadRequest));
+});
+
+describe("NoSQL injection", () => {
+  it("rejects operator objects", () => assert.throws(() => rejectOperatorInjection({ email: { $ne: null } }), BadRequest));
+  it("rejects nested operator keys", () =>
+    assert.throws(() => rejectOperatorInjection({ tags: [{ $regex: ".*" }] }), BadRequest));
+  it("accepts plain values", () => assert.doesNotThrow(() => rejectOperatorInjection({ email: "a@example.com", tags: ["x"] })));
+});
+
+describe("API4 paging", () => {
+  it("defaults", () => assert.equal(clampLimit(undefined), 20));
+  it("caps huge limits", () => assert.equal(clampLimit("1000000"), MAX_PAGE_SIZE));
+  for (const bad of ["abc", 0, -5, 1.5, { $gt: 0 }]) {
+    it(`rejects ${JSON.stringify(bad)}`, () => assert.throws(() => clampLimit(bad), BadRequest));
+  }
+});
+
+describe("API5 BFLA / fail-closed", () => {
+  it("member cannot change roles", () => assert.throws(() => changeUserRole(alice, "u1002", "admin"), Forbidden));
+  it("admin can change roles", () => assert.equal(changeUserRole(admin, "u1002", "admin").role, "admin"));
+  it("denies when the role check throws", () => {
+    const broken = {
+      userId: "x",
+      tenantId: "t1",
+      get roles(): ReadonlySet<string> {
+        throw new Error("identity provider unavailable");
+      },
+    } satisfies Principal;
+    assert.throws(() => changeUserRole(broken, "u1002", "admin"), Forbidden);
+  });
+  it("empty role declaration is a programming error", () => assert.throws(() => requiresRole([], () => 1)));
+});
