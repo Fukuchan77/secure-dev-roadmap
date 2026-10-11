@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "API 認可パターン（BOLA/BOPLA/BFLA/NoSQLi/ページング上限）の TypeScript 実装例。依存ゼロ。",
+  "description": "API 認可パターン（BOLA/BOPLA/BFLA/NoSQLi/ページング上限）の TypeScript 実装例。実行時の依存ゼロ（devDependencies は型チェック用のみ）。",
   "engines": {
     "node": ">=22.18"
   },
@@ -11,5 +11,9 @@
   "scripts": {
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.1",
+    "typescript": "^7.0.2"
   }
 }
