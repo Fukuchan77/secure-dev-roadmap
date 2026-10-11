@@ -1,5 +1,0 @@
-# fastapi_app.py の実行用（authz.py とテストは標準ライブラリのみで動きます）
-# 本番では uv lock / pip-compile でハッシュ付きの完全固定にしてください。
-fastapi>=0.115
-pydantic[email]>=2.14
-uvicorn>=0.32

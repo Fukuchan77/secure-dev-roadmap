@@ -42,22 +42,28 @@ Hands-on 4週間プラン       docs/09
 
 ```text
 docs/                 学習ドキュメント（00〜09、参考リポジトリ一覧、検証ログ）
-examples/python-api/  BOLA / BFLA / マスアサインメント / ページング上限の実装例（標準ライブラリのみでテスト可能）
-examples/ts-api/      同じ実装例の TypeScript 版（依存ゼロ、node:test）
+examples/python-api/  BOLA / BFLA / マスアサインメント / ページング上限の実装例（uv プロジェクト。テストは標準ライブラリのみ）
+examples/ts-api/      同じ実装例の TypeScript 版（pnpm。実行時の依存ゼロ、node:test）
 config/nginx/         API ゲートウェイの設定例
 config/pnpm/          サプライチェーン対策を入れた pnpm-workspace.yaml の雛形
 config/zap/           ZAP のルールファイルと Automation Framework の定義
 detection/            ログ検知クエリ（SQL）と Sigma ルール
 labs/                 Juice Shop と ZAP の演習用 compose（127.0.0.1 バインド）、crAPI の手順
 .github/              SHA固定の CI・SCA・DAST ワークフローと Dependabot 設定
+mise.toml             ランタイム（Python / uv / Node / pnpm）の固定版と開発タスク
 ```
 
 ## クイックスタート
 
 ```bash
-# 1) 実装例のテスト（追加の依存なしで動きます）
-python3 -m unittest discover -s examples/python-api -t examples/python-api
-node --test "examples/ts-api/test/**/*.test.ts"   # Node.js 22.18 以降（型ストリップが既定で有効）
+# 0) ランタイムと依存のセットアップ（mise が mise.toml の固定版の Python / uv / Node / pnpm を入れる）
+mise install
+mise run setup        # uv sync --locked と pnpm install --frozen-lockfile
+
+# 1) 実装例のテストと型チェック（タスク一覧は mise tasks）
+mise run check        # test:py / test:ts / typecheck
+mise run audit        # pip-audit（uv.lock）と pnpm audit
+mise run outdated     # ランタイムとライブラリの新しい版を確認
 
 # 2) 演習環境（必ずローカルのみにバインド）
 docker compose -f labs/docker-compose.yml up -d juice-shop

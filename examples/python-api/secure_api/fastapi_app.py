@@ -1,7 +1,7 @@
-"""FastAPI への組み込み例（任意。実行するには requirements.txt の依存が必要です）。
+"""FastAPI への組み込み例（任意。実行するには pyproject.toml の依存が必要です）。
 
-    pip install -r examples/python-api/requirements.txt
-    uvicorn secure_api.fastapi_app:app --app-dir examples/python-api --host 127.0.0.1 --port 8888
+    mise run setup:py   # uv sync --locked
+    mise run dev:py     # uvicorn を 127.0.0.1:8888 で起動
 
 ポイント:
 - リクエストのスキーマは extra="forbid" にして、未知のフィールド（role、is_admin など）を 422 で拒否する（API3）

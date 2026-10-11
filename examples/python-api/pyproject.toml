@@ -1,0 +1,18 @@
+# BOLA / BFLA / マスアサインメント / ページング上限の Python 実装例
+# authz.py とテストは標準ライブラリのみで動く。依存は fastapi_app.py の実行用
+[project]
+name = "secure-api-example-py"
+version = "0.1.0"
+description = "API 認可パターン（BOLA/BOPLA/BFLA/NoSQLi/ページング上限）の Python 実装例"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "pydantic[email]>=2.13",
+    "uvicorn>=0.32",
+]
+
+[tool.uv]
+# パッケージとしてはビルドしない（実装例を uv run で動かすだけ）
+package = false
+# 公開から7日未満の版を解決しない（pnpm の minimumReleaseAge / Dependabot の cooldown と揃える）
+exclude-newer = "7 days"
