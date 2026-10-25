@@ -28,7 +28,7 @@ jobs:
           persist-credentials: false
       # Python / uv / Node / pnpm は mise.toml の固定版で用意する。mise 本体の版も固定し、
       # キャッシュは使わない（キャッシュ汚染の経路を減らす）
-      - uses: jdx/mise-action@2d8d4cafcbd33be2ea37d2b6f5ad595363d1f1ca # v5.1.1
+      - uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
         with:
           version: "2026.10.1"
           cache: false
@@ -51,7 +51,7 @@ jobs:
           persist-credentials: false
       # Python / uv / Node / pnpm は mise.toml の固定版で用意する。mise 本体の版も固定し、
       # キャッシュは使わない（キャッシュ汚染の経路を減らす）
-      - uses: jdx/mise-action@2d8d4cafcbd33be2ea37d2b6f5ad595363d1f1ca # v5.1.1
+      - uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
         with:
           version: "2026.10.1"
           cache: false
@@ -71,7 +71,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: zizmorcore/zizmor-action@cc914d7f3750a2d13d75c7f184a1060aa0e9d482 # v0.6.4
+      - uses: zizmorcore/zizmor-action@85b2b9fb8e3325e7a23d7d0a9d7ba5ae0f999e3e # v0.7.1
         with:
           version: "1.30.1"
           advanced-security: false   # private リポジトリで GHAS がなくても動くよう、SARIF アップロードを無効化
