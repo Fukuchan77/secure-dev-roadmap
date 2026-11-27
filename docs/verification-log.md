@@ -57,3 +57,42 @@ git ls-remote --tags --sort=-v:refname https://github.com/actions/checkout | gre
 ```
 
 通常は Dependabot（`.github/dependabot.yml`）の PR に任せてください。手で書き換えるのは、Dependabot が対応していないときだけにします。
+
+---
+
+# 2026-11-27 基礎編（docs/foundations/）の追加
+
+NIST・CISA・ENISA・NCSC-UK・CERT-FR/ANSSI・IPA の一次情報を根拠に、基礎編 F0〜F7 を追加しました。各資料は公式ページを取得して版・日付・要点を確認しています。
+
+## 一次情報で確認したこと
+
+| 項目 | 確認内容 | 確認元 |
+|---|---|---|
+| IPA 情報セキュリティ教材・ツール | 掲載教材15件と URL、更新履歴（最新 2026-08-28） | ipa.go.jp/security/sec-tools/ |
+| IPA 中小企業の情報セキュリティ対策ガイドライン | 第4.0版（2026-03-27）、6か条化、自社診断の2項目追加、SCS 評価制度との整合、付録1〜8 | IPA プレス発表・ガイドラインページ |
+| IPA CPG 2.0 翻訳版 | ページの存在と題名 | ipa.go.jp/security/controlsystem/cisacpgs.html |
+| NIST CSF 2.0 | 2.0 が現行。QSG SP 1308（2026-03 最終版）、SP 1347（2026-08-25 最終版） | nist.gov のニュース |
+| NIST SP 800-63-4 | 2025-07-31 公開、A/B/C の構成。63B-4 §3.1.1.2 のパスワード要件（15文字／MFA 時8文字、組成ルール禁止、定期変更禁止、ブロックリスト）、AAL2 でのフィッシング耐性オプション提供義務、同期型認証器は AAL2 まで・AAL3 不可 | csrc.nist.gov、pages.nist.gov/800-63-4 |
+| NIST SP 800-61r3 | 2025-04-03 公開、Rev. 2 を置き換え。旧4フェーズと CSF 2.0 の6機能の対応（表1・図2） | csrc.nist.gov、PDF 冒頭〜3章の前半 |
+| NIST SSDF | v1.2（SP 800-218r1）初期ドラフト 2025-12-17、意見募集 2026-01-30 締切、最終版の告知なし | csrc.nist.gov |
+| CISA CPG 2.0 | 2025-12-11 公開、CSF 2.0 の6機能で再編、Govern 新設 | CISA の告知メール（govdelivery） |
+| CISA SSVC | 判定結果（Track / Track* / Attend / Act）と5つの判定要素 | cisa.gov |
+| ENISA Threat Landscape 2025 / 2026 | 公開日、対象期間、主要な数値 | enisa.europa.eu |
+| NCSC-UK CAF | 4.0（2025-08-06 ブログ）、目的 A〜D と原則、4つの主な変更 | ncsc.gov.uk |
+| NCSC-UK Vulnerability management | v2.1（2026-05-01 レビュー）の6項目 | ncsc.gov.uk |
+| ANSSI 衛生ガイド | 42の対策、10章の章題、2017年版 | messervices.cyber.gouv.fr |
+| CERT-FR | 公開物の7分類と番号形式、Alerte の節構成、`cert.cyber.gouv.fr` への移転 | cert.cyber.gouv.fr |
+| EU CRA | 報告義務 2026-09-11、主な義務 2027-12-11 | digital-strategy.ec.europa.eu |
+| リンク | 基礎編で使う主要 URL 22件が HTTP 200 を返すこと | 各公式サイト |
+
+## 二次情報のみ、または未確認のもの（教材に載せる前に一次情報で確認してください）
+
+- **CISA CPG 2.0 の目標数（Govern 5・Identify 5・Protect 19・Detect 2・Respond 2・Recover 1）と Govern の目標名**：INTERNET Watch（2026-02-10）と Covington Inside Privacy（2025-12-23）の記事によります。CISA の PDF（CPG_Report_2.0_508c.pdf）は取得できませんでした。
+- **Cyber Essentials の Danzell 質問セットの変更点**（クラウドの MFA 必須、14日以内のパッチ、自動不合格の条件）：NCC Group の記事（2026-03-13）によります。NCSC・IASME の要件文書の版番号は未確認です。Cyber Essentials の5つの管理策の名称は従来から変わっていない前提で記載しています。
+- **CISA のフィッシング耐性 MFA ファクトシート**：ページの取得に失敗したため、URL と内容（FIDO2/WebAuthn と PKI、番号照合）は既知の内容に基づいています。
+- **CISA Secure by Design の3原則の文言**：cisa.gov のページには原則の一覧がなく、共同ガイド「Shifting the Balance of Cybersecurity Risk」本文は取得していません。
+- **CRA の単一報告プラットフォームを ENISA が運用すること**：欧州委員会のページには明記がなく、規則本文での確認が必要です。
+- **ANSSI 衛生ガイドで、バックアップの対策がどの章に属するか**（F3 の表では IX 章としています）。
+- **NIST SP 800-61r3 の表3（Detect・Respond・Recover の推奨事項）の細目**：PDF の後半は全文を取得できなかったため、基礎編では要点のみを記載しています。
+- **NIST SP 1299 の日本語版 PDF**：検索結果で URL を確認したのみで、内容は開いていません。
+- **ENISA Threat Landscape 2025 の数値**：2025-10 のプレスリリースによります。2026-09-22 の v1.3 で数値が修正されているため、PDF で再確認してください。

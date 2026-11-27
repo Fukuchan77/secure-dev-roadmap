@@ -3,6 +3,33 @@
 - 「最終コミット」は 2026-10-11 に既定ブランチの先頭コミットを取得して確認した日付です。メンテナンスが続いているかの目安にしてください。
 - ⚠ は侵害歴・移転・非推奨などの注意事項があることを示します。
 
+## 公的機関の一次情報（2026-11-27 確認）
+
+基礎編（[docs/foundations/](foundations/README.md)）の根拠資料です。版と公開日は確認日時点のものです。
+
+| 機関 | 資料 | 版・公開日 | 基礎編 |
+|---|---|---|---|
+| NIST | [Cybersecurity Framework 2.0](https://www.nist.gov/cyberframework) | 2.0（2024-02-26）。QSG：SP 1308（2026-03）、SP 1347（2026-08-25） | F2 |
+| NIST | [SP 800-63-4 Digital Identity Guidelines](https://csrc.nist.gov/pubs/sp/800/63/4/final) | 2025-07-31。63-3 を置き換え | F4 |
+| NIST | [SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final) | 2025-04-03。CSF 2.0 Community Profile。Rev. 2 を置き換え | F6 |
+| NIST | [SP 800-218 SSDF](https://csrc.nist.gov/pubs/sp/800/218/final) | v1.1（2022-02）。v1.2 は[初期ドラフト](https://csrc.nist.gov/pubs/sp/800/218/r1/ipd)（2025-12-17）のまま | F7 |
+| NIST | [SP 800-30 Rev. 1](https://csrc.nist.gov/pubs/sp/800/30/r1/final) / [SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final) | 2012-09 / 2020-08 | F1 |
+| CISA | [Cybersecurity Performance Goals 2.0](https://www.cisa.gov/cross-sector-cybersecurity-performance-goals) | 2025-12-11。CSF 2.0 の6機能で再編 | F2、F3 |
+| CISA | [Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) / [SSVC](https://www.cisa.gov/stakeholder-specific-vulnerability-categorization-ssvc) | 随時更新 | F5 |
+| CISA | [Secure by Design](https://www.cisa.gov/securebydesign) / [#StopRansomware Guide](https://www.cisa.gov/stopransomware/ransomware-guide) | – | F3、F7 |
+| ENISA | [Threat Landscape 2026](https://www.enisa.europa.eu/publications/enisa-threat-landscape-2026) | 2026-09-22（対象 2025-01〜12） | F1、F5 |
+| ENISA | [Threat Landscape 2025](https://www.enisa.europa.eu/publications/enisa-threat-landscape-2025) | 2025-10-01（対象 2024-07〜2025-06）。2026-09-22 に v1.3 へ数値修正 | F1 |
+| ENISA | [EU Vulnerability Database（EUVD）](https://euvd.enisa.europa.eu/) | 随時更新 | F5 |
+| NCSC-UK | [Cyber Assessment Framework](https://www.ncsc.gov.uk/collection/cyber-assessment-framework) | 4.0（2025-08-06） | F2 |
+| NCSC-UK | [Cyber Essentials](https://www.ncsc.gov.uk/cyberessentials/overview) | Danzell 質問セット（2026-04-27 適用） | F3 |
+| NCSC-UK | [10 Steps to Cyber Security](https://www.ncsc.gov.uk/collection/10-steps) / [Exercise in a Box](https://www.ncsc.gov.uk/section/exercise-in-a-box/overview) | – | F1、F6 |
+| ANSSI | [Guideline for a healthy information system in 42 measures](https://messervices.cyber.gouv.fr/guides/en-guideline-healthy-information-system-42-measures) | 第2版（2017） | F3 |
+| CERT-FR | [Alertes](https://cert.cyber.gouv.fr/alerte/) / [Avis](https://cert.cyber.gouv.fr/avis/) / [CTI](https://cert.cyber.gouv.fr/cti/) | 随時更新 | F5 |
+| IPA | [情報セキュリティ教材・ツール](https://www.ipa.go.jp/security/sec-tools/index.html) | 更新履歴の最新 2026-08-28 | F0 |
+| IPA | [中小企業の情報セキュリティ対策ガイドライン](https://www.ipa.go.jp/security/guide/sme/about.html) | 第4.0版（2026-03-27）。6か条、自社診断は付録3 | F3 |
+| IPA | [CISA CPG 2.0 翻訳版](https://www.ipa.go.jp/security/controlsystem/cisacpgs.html) | 2026-04-08 | F3 |
+| IPA | [セキュリティインシデント対応机上演習教材](https://www.ipa.go.jp/security/sec-tools/ttx.html) | – | F6 |
+
 ## 標準・ガイドライン
 
 | リポジトリ | 用途 | 最終コミット | 備考 |
