@@ -25,7 +25,12 @@
 
 ## ロードマップ
 
+**情報セキュリティを基礎から学ぶ場合は、[基礎編（docs/foundations/）](docs/foundations/README.md) から始めてください。** NIST・CISA・ENISA・NCSC-UK・CERT-FR/ANSSI・IPA の一次情報だけを根拠に、概念・フレームワーク・基本対策・認証・脆弱性管理・インシデント対応を学べます（2026-11-27 確認）。
+
 ```text
+Foundations         docs/foundations  F0 学び方と IPA 教材・ツール / F1 基本概念 / F2 NIST CSF 2.0・CAF 4.0・CPG 2.0
+                                      F3 基本対策（Cyber Essentials・IPA 6か条・ANSSI 42対策） / F4 NIST SP 800-63-4
+                                      F5 脆弱性管理（KEV・SSVC・CERT-FR） / F6 NIST SP 800-61r3 / F7 SSDF・Secure by Design
 Phase 0  脅威の理解        docs/00  JPCERT-AT-2026-0030 / 金融庁ITレジリエンス / IPA 10大脅威2026 / 主要事例
 Phase 1  攻撃者視点の獲得   docs/01  Black Hat Python 2nd（許可された演習環境に限る）
 Phase 2  標準と脅威モデル   docs/02  OWASP Top 10:2025 / API Security Top 10:2023
@@ -41,6 +46,7 @@ Hands-on 4週間プラン       docs/09
 ## ディレクトリ構成
 
 ```text
+docs/foundations/     基礎編（F0〜F7）。公的機関の一次情報に基づく基礎学習
 docs/                 学習ドキュメント（00〜09、参考リポジトリ一覧、検証ログ）
 examples/python-api/  BOLA / BFLA / マスアサインメント / ページング上限の実装例（uv プロジェクト。テストは標準ライブラリのみ）
 examples/ts-api/      同じ実装例の TypeScript 版（pnpm。実行時の依存ゼロ、node:test）
@@ -75,6 +81,7 @@ docker compose -f labs/docker-compose.yml run --rm zap-baseline
 
 ## 優先度つきアクション
 
+0. **最初に**：IPA「5分でできる！情報セキュリティ自社診断」（中小企業の情報セキュリティ対策ガイドライン 第4.0版 付録3）で現状を点検し、結果を NIST CSF 2.0 の6機能に振り分ける（[docs/foundations/F2](docs/foundations/F2-frameworks.md)、[F3](docs/foundations/F3-baseline-controls.md)）。
 1. **今週**：JPCERT-AT-2026-0030 のケース A〜D と IOC で自社環境を点検する。外部公開されている BI ツールや管理画面の棚卸し、API の認可とレート制限の確認を行う（[docs/00](docs/00-threat-landscape.md)）。
 2. **今月**：全ワークフローを SHA 固定と最小権限に切り替え、zizmor で監査し、`pull_request_target` を撤去する。npm の publish を Trusted Publishing（OIDC）へ移行する（[docs/04](docs/04-cicd-hardening.md)）。
 3. **四半期内**：pnpm 11/12 へ移行してクールダウンとビルド許可リストを導入する。Python は pip-audit と uv audit の二重チェックにする。Agentic Top 10 を前提にエージェントのツール権限を棚卸しする（[docs/03](docs/03-supply-chain-sca.md)、[docs/06](docs/06-ai-agent-security.md)）。
