@@ -1,5 +1,5 @@
 # ランタイムとパッケージマネージャの版をここで一元管理する（ローカルと CI で共通）
-# 使い方: `mise install` → `mise run setup` → `mise run check`（タスク一覧は `mise tasks`）
+# 使い方: `mise install` → `mise run setup` → `mise run gate`（タスク一覧は `mise tasks`）
 #
 # "latest" は公開直後の不正な版を取り込むリスクがあるため、すべて固定する。
 # 更新は `mise run outdated` で確認し、公開から7日以上経った版に上げる（docs/03 のクールダウン方針）。
@@ -56,6 +56,13 @@ run = "pnpm run typecheck"
 [tasks.check]
 description = "Run all tests and the type check"
 depends = ["test", "typecheck"]
+
+# 変更を完了と報告する前の単一ゲート。check（テスト・型チェック）と audit（依存の脆弱性監査）をまとめる。
+# このリポジトリには lint / format のツールがないため含めない。導入したらここに depends を足す
+# audit は OSV / npm レジストリへ問い合わせるため、ネットワークが必要
+[tasks.gate]
+description = "Full verification gate: tests, type check, and dependency audit"
+depends = ["check", "audit"]
 
 # --- 実行 -----------------------------------------------------------------------
 
