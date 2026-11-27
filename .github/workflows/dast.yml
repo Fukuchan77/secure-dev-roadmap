@@ -20,7 +20,7 @@ jobs:
     services:
       juice-shop:
         # 本番の CI ではダイジェスト（@sha256:...）で固定することを推奨（docker pull 後に docker inspect で取得）
-        image: bkimminich/juice-shop:v20.2.0
+        image: bkimminich/juice-shop:v20.4.0
         ports:
           - 3000:3000
     steps:
