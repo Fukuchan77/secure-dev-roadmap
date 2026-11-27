@@ -67,6 +67,7 @@ mise install
 mise run setup        # uv sync --locked と pnpm install --frozen-lockfile
 
 # 1) 実装例のテストと型チェック（タスク一覧は mise tasks）
+mise run gate         # check と audit をまとめた完了前の標準ゲート
 mise run check        # test:py / test:ts / typecheck
 mise run audit        # pip-audit（uv.lock）と pnpm audit
 mise run outdated     # ランタイムとライブラリの新しい版を確認
