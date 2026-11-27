@@ -35,6 +35,8 @@ jobs:
           install_args: "python uv"
       - name: Install dependencies (uv.lock)
         run: mise run setup:py
+      - name: Lint and format check (ruff)
+        run: mise run lint:py
       - name: Run unit tests
         run: mise run test:py
 
@@ -58,6 +60,8 @@ jobs:
           install_args: "node pnpm"
       - name: Install dependencies (pnpm-lock.yaml)
         run: mise run setup:ts
+      - name: Lint and format check (Biome)
+        run: mise run lint:ts
       - name: Run unit tests
         run: mise run test:ts
       - name: Type check

@@ -45,7 +45,7 @@
 
 | リポジトリ | 用途 | 最終コミット | 備考 |
 |---|---|---|---|
-| [juice-shop/juice-shop](https://github.com/juice-shop/juice-shop) | Web 脆弱性の総合演習 | 2026-10-08 | v20.2.0。`bkimminich/juice-shop` |
+| [juice-shop/juice-shop](https://github.com/juice-shop/juice-shop) | Web 脆弱性の総合演習 | 2026-10-08 | v20.4.0。`bkimminich/juice-shop` |
 | [OWASP/crAPI](https://github.com/OWASP/crAPI) | API 脆弱性の演習 | 2026-09-09 | 手順が「リポジトリの zip を取得して `deploy/docker` で起動」に変わった |
 | [digininja/DVWA](https://github.com/digininja/DVWA) | 基礎的な Web 脆弱性 | 2026-10-07 | – |
 | [WebGoat/WebGoat](https://github.com/WebGoat/WebGoat) | 解説付きのレッスン | 2026-10-11 | – |

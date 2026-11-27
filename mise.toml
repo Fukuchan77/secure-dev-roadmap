@@ -5,11 +5,11 @@
 # 更新は `mise run outdated` で確認し、公開から7日以上経った版に上げる（docs/03 のクールダウン方針）。
 # Dependabot は mise.toml を更新しないため、ここだけは定期的に手動（または定期タスク）で上げる。
 [tools]
-python = "3.13.16"
-uv = "0.12.23"
-node = "24.21.0"
+python = "3.14.10"
+uv = "0.13.9"
+node = "26.13.1"
 # examples/ts-api/package.json の packageManager と一致させること
-pnpm = "12.12.0"
+pnpm = "12.22.0"
 
 [env]
 # uv が mise の Python を使うようにする（uv 側で別の Python をダウンロードさせない）
@@ -52,16 +52,53 @@ description = "Type-check the TypeScript example (tsc --noEmit)"
 dir = "examples/ts-api"
 run = "pnpm run typecheck"
 
+# --- lint・format ---------------------------------------------------------------
+# Python は ruff（examples/python-api/pyproject.toml の [tool.ruff]）、
+# TypeScript / JSON は Biome（examples/ts-api/biome.json）。どちらも lockfile で版を固定している
+
+[tasks.lint]
+description = "Lint and check formatting of both examples (ruff / Biome). Does not modify files"
+depends = ["lint:py", "lint:ts"]
+
+[tasks."lint:py"]
+description = "Run ruff check and ruff format --check on the Python example"
+dir = "examples/python-api"
+run = [
+  "uv run --locked ruff check .",
+  "uv run --locked ruff format --check .",
+]
+
+[tasks."lint:ts"]
+description = "Run biome check (lint + format + import order) on the TypeScript example"
+dir = "examples/ts-api"
+run = "pnpm run check"
+
+[tasks.format]
+description = "Apply safe lint fixes and formatting to both examples (rewrites files)"
+depends = ["format:py", "format:ts"]
+
+[tasks."format:py"]
+description = "Apply ruff's safe fixes and ruff format to the Python example"
+dir = "examples/python-api"
+run = [
+  "uv run --locked ruff check --fix .",
+  "uv run --locked ruff format .",
+]
+
+[tasks."format:ts"]
+description = "Apply Biome's safe fixes and formatting to the TypeScript example"
+dir = "examples/ts-api"
+run = "pnpm exec biome check --write ."
+
 # 完了前の標準ゲート。depends は並列に実行され、1つが失敗しても残りの結果を確認できる
 [tasks.check]
-description = "Run all tests and the type check"
-depends = ["test", "typecheck"]
+description = "Run lint, all tests, and the type check"
+depends = ["lint", "test", "typecheck"]
 
-# 変更を完了と報告する前の単一ゲート。check（テスト・型チェック）と audit（依存の脆弱性監査）をまとめる。
-# このリポジトリには lint / format のツールがないため含めない。導入したらここに depends を足す
+# 変更を完了と報告する前の単一ゲート。check（lint・テスト・型チェック）と audit（依存の脆弱性監査）をまとめる。
 # audit は OSV / npm レジストリへ問い合わせるため、ネットワークが必要
 [tasks.gate]
-description = "Full verification gate: tests, type check, and dependency audit"
+description = "Full verification gate: lint, tests, type check, and dependency audit"
 depends = ["check", "audit"]
 
 # --- 実行 -----------------------------------------------------------------------

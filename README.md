@@ -66,9 +66,11 @@ mise.toml             ランタイム（Python / uv / Node / pnpm）の固定版
 mise install
 mise run setup        # uv sync --locked と pnpm install --frozen-lockfile
 
-# 1) 実装例のテストと型チェック（タスク一覧は mise tasks）
+# 1) 実装例の lint・テスト・型チェック（タスク一覧は mise tasks）
 mise run gate         # check と audit をまとめた完了前の標準ゲート
-mise run check        # test:py / test:ts / typecheck
+mise run check        # lint / test:py / test:ts / typecheck
+mise run lint         # ruff（Python）と Biome（TypeScript / JSON）。ファイルは変更しない
+mise run format       # ruff と Biome の安全な自動修正と整形を適用する
 mise run audit        # pip-audit（uv.lock）と pnpm audit
 mise run outdated     # ランタイムとライブラリの新しい版を確認
 

@@ -16,8 +16,9 @@ from __future__ import annotations
 
 import functools
 import logging
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Any, Callable, Mapping, TypeVar
+from typing import Any, TypeVar
 
 log = logging.getLogger("secure_api.authz")
 
@@ -158,7 +159,7 @@ def requires_role(*required: str) -> Callable[[F], F]:
         def wrapper(principal: Principal, *args: Any, **kwargs: Any) -> Any:
             try:
                 allowed = bool(principal.roles & set(required))
-            except Exception:  # noqa: BLE001  判定中の例外は「拒否」に倒す
+            except Exception:  # 判定中の例外は「拒否」に倒す（log.exception で記録するため BLE001 には当たらない）
                 log.exception("authorization check failed; denying")
                 allowed = False
             if not allowed:
