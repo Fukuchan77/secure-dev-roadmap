@@ -5,15 +5,20 @@
   "type": "module",
   "description": "API 認可パターン（BOLA/BOPLA/BFLA/NoSQLi/ページング上限）の TypeScript 実装例。実行時の依存ゼロ（devDependencies は型チェック用のみ）。",
   "engines": {
-    "node": ">=22.18"
+    "node": ">=26.13"
   },
-  "packageManager": "pnpm@12.12.0",
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "test": "node --test \"test/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "check": "biome check ."
   },
   "devDependencies": {
-    "@types/node": "^24.19.1",
+    "@biomejs/biome": "2.6.8",
+    "@types/node": "^26.6.6",
     "typescript": "^7.0.2"
   }
 }

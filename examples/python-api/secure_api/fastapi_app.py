@@ -31,7 +31,9 @@ from secure_api.authz import (
 
 app = FastAPI(title="secure-api-example", docs_url=None, redoc_url=None)  # 本番では対話型ドキュメントを公開しない
 
-_repo = DocumentRepository([Document("8971", "u1001", "t1", "alice secret"), Document("8972", "u1002", "t1", "bob secret")])
+_repo = DocumentRepository(
+    [Document("8971", "u1001", "t1", "alice secret"), Document("8972", "u1002", "t1", "bob secret")]
+)
 
 # デモ用のトークン表。実際には JWT を検証する（alg を固定し、iss/aud/exp を検証する。RFC 8725）
 _TOKENS = {
@@ -87,7 +89,9 @@ def update_me(body: ProfileUpdate, principal: Annotated[Principal, Depends(curre
 
 
 @app.put("/api/admin/users/{user_id}/role")
-def put_role(user_id: str, body: RoleChange, principal: Annotated[Principal, Depends(current_principal)]) -> dict[str, str]:
+def put_role(
+    user_id: str, body: RoleChange, principal: Annotated[Principal, Depends(current_principal)]
+) -> dict[str, str]:
     try:
         return change_user_role(principal, user_id, body.role)
     except Forbidden:

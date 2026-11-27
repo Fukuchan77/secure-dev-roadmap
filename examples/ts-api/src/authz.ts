@@ -72,7 +72,7 @@ export function clampLimit(requested: unknown, defaultValue = 20, maximum = MAX_
 export function rejectOperatorInjection(payload: Readonly<Record<string, unknown>>): void {
   const walk = (value: unknown, path: string): void => {
     if (Array.isArray(value)) {
-      value.forEach((v, i) => walk(v, `${path}[${i}]`));
+      for (const [i, v] of value.entries()) walk(v, `${path}[${i}]`);
     } else if (value !== null && typeof value === "object") {
       for (const [k, v] of Object.entries(value)) {
         if (k.startsWith("$") || k.includes(".")) throw new BadRequest(`operator-like key not allowed at ${path}.${k}`);

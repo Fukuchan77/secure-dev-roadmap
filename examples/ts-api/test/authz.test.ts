@@ -2,18 +2,18 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
-  BadRequest,
-  DocumentRepository,
-  Forbidden,
-  MAX_PAGE_SIZE,
-  NotFound,
   applyProfileUpdate,
+  BadRequest,
   changeUserRole,
   clampLimit,
+  DocumentRepository,
+  Forbidden,
   getDocument,
+  MAX_PAGE_SIZE,
+  NotFound,
+  type Principal,
   rejectOperatorInjection,
   requiresRole,
-  type Principal,
 } from "../src/authz.ts";
 
 const alice: Principal = { userId: "u1001", tenantId: "t1", roles: new Set(["member"]) };
@@ -46,10 +46,12 @@ describe("API3 BOPLA", () => {
 });
 
 describe("NoSQL injection", () => {
-  it("rejects operator objects", () => assert.throws(() => rejectOperatorInjection({ email: { $ne: null } }), BadRequest));
+  it("rejects operator objects", () =>
+    assert.throws(() => rejectOperatorInjection({ email: { $ne: null } }), BadRequest));
   it("rejects nested operator keys", () =>
     assert.throws(() => rejectOperatorInjection({ tags: [{ $regex: ".*" }] }), BadRequest));
-  it("accepts plain values", () => assert.doesNotThrow(() => rejectOperatorInjection({ email: "a@example.com", tags: ["x"] })));
+  it("accepts plain values", () =>
+    assert.doesNotThrow(() => rejectOperatorInjection({ email: "a@example.com", tags: ["x"] })));
 });
 
 describe("API4 paging", () => {
