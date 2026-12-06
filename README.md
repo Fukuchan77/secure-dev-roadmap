@@ -7,21 +7,19 @@
 
 ---
 
-## 旧版からの主な変更点
+## どこから読むか
 
-| 領域 | 旧版 | 本リポジトリ（2026-10） |
-|---|---|---|
-| Web脆弱性 | OWASP Top 10 **2021** | OWASP Top 10 **2025**（A03 Software Supply Chain Failures と A10 Mishandling of Exceptional Conditions が新設、SSRF は A01 に統合） |
-| API | API Security Top 10 2023 | 変更なし（2023 が最新） |
-| AI | OWASP Top 10 for LLM | LLM Top 10 **2025** に加え、**Top 10 for Agentic Applications 2026**（ASI01〜ASI10） |
-| pnpm | `package.json` の `pnpm.overrides`、`auditConfig.ignoreCves` | 設定は **`pnpm-workspace.yaml`** に集約。`audit.level` と `audit.ignore`（GHSA ID）、`minimumReleaseAge`、`trustPolicy`、`allowBuilds` を使用（pnpm 11/12） |
-| Python | `pip-audit` | `pip-audit 2.10.x`（`-s osv`）と **`uv audit`**（プレビュー）の二重チェック |
-| GitHub Actions | `actions/checkout@v4` などのタグ参照 | **40桁のコミットSHAで固定**（checkout v7.0.1 / setup-python v7.0.0 / pnpm/action-setup v6.1.0 / ZAP v0.15.0）。`permissions` を最小化し、zizmor と harden-runner を導入 |
-| DAST | OWASP ZAP、`owasp/zap2docker-*` | **ZAP**（ZAP by Checkmarx）2.17 系。イメージは `ghcr.io/zaproxy/zaproxy:stable` |
-| Nginx | `listen 443 ssl http2;` | `listen 443 ssl;` と `http2 on;` に分けて記述（nginx 1.25.1 以降） |
-| 事例 | JPCERT-AT-2026-0030 | 正式タイトルとケース A〜D に合わせて修正。Shai-Hulud、tj-actions、Trivy 侵害、Salesloft Drift の事例を追加 |
+1. セキュリティの基礎が初めて: [基礎編 docs/foundations/](docs/foundations/README.md)(F0 から)。
+2. 開発者として実装・CI を固めたい: クイックスタート → Phase 3〜4(サプライチェーン、CI/CD)。
+3. AI エージェントを作る: Phase 6([docs/06](docs/06-ai-agent-security.md))。
 
----
+## 関連リポジトリ
+
+AI アプリ開発の学習パスの一部です。順序は genai-lab-ts → from-genai-to-agentic-ai → vaz-agentic-ai-next です。
+
+- [genai-lab-ts](https://github.com/Fukuchan77/genai-lab-ts): 8 段のハンズオン(初学者向け)
+- [from-genai-to-agentic-ai](https://github.com/Fukuchan77/from-genai-to-agentic-ai): 19 モジュールの学習パス。`specs/curriculum/security.md` は本リポジトリの内容を踏まえたセキュリティ補講
+- [vaz-agentic-ai-next](https://github.com/Fukuchan77/vaz-agentic-ai-next): 本番の統合ハブ。OWASP の対応表と実装・テストの対応を持つ
 
 ## ロードマップ
 
@@ -88,6 +86,22 @@ docker compose -f labs/docker-compose.yml run --rm zap-baseline
 1. **今週**：JPCERT-AT-2026-0030 のケース A〜D と IOC で自社環境を点検する。外部公開されている BI ツールや管理画面の棚卸し、API の認可とレート制限の確認を行う（[docs/00](docs/00-threat-landscape.md)）。
 2. **今月**：全ワークフローを SHA 固定と最小権限に切り替え、zizmor で監査し、`pull_request_target` を撤去する。npm の publish を Trusted Publishing（OIDC）へ移行する（[docs/04](docs/04-cicd-hardening.md)）。
 3. **四半期内**：pnpm 11/12 へ移行してクールダウンとビルド許可リストを導入する。Python は pip-audit と uv audit の二重チェックにする。Agentic Top 10 を前提にエージェントのツール権限を棚卸しする（[docs/03](docs/03-supply-chain-sca.md)、[docs/06](docs/06-ai-agent-security.md)）。
+
+## 旧版からの主な変更点
+
+| 領域 | 旧版 | 本リポジトリ（2026-10） |
+|---|---|---|
+| Web脆弱性 | OWASP Top 10 **2021** | OWASP Top 10 **2025**（A03 Software Supply Chain Failures と A10 Mishandling of Exceptional Conditions が新設、SSRF は A01 に統合） |
+| API | API Security Top 10 2023 | 変更なし（2023 が最新） |
+| AI | OWASP Top 10 for LLM | LLM Top 10 **2025** に加え、**Top 10 for Agentic Applications 2026**（ASI01〜ASI10） |
+| pnpm | `package.json` の `pnpm.overrides`、`auditConfig.ignoreCves` | 設定は **`pnpm-workspace.yaml`** に集約。`audit.level` と `audit.ignore`（GHSA ID）、`minimumReleaseAge`、`trustPolicy`、`allowBuilds` を使用（pnpm 11/12） |
+| Python | `pip-audit` | `pip-audit 2.10.x`（`-s osv`）と **`uv audit`**（プレビュー）の二重チェック |
+| GitHub Actions | `actions/checkout@v4` などのタグ参照 | **40桁のコミットSHAで固定**（checkout v7.0.1 / setup-python v7.0.0 / pnpm/action-setup v6.1.0 / ZAP v0.15.0）。`permissions` を最小化し、zizmor と harden-runner を導入 |
+| DAST | OWASP ZAP、`owasp/zap2docker-*` | **ZAP**（ZAP by Checkmarx）2.17 系。イメージは `ghcr.io/zaproxy/zaproxy:stable` |
+| Nginx | `listen 443 ssl http2;` | `listen 443 ssl;` と `http2 on;` に分けて記述（nginx 1.25.1 以降） |
+| 事例 | JPCERT-AT-2026-0030 | 正式タイトルとケース A〜D に合わせて修正。Shai-Hulud、tj-actions、Trivy 侵害、Salesloft Drift の事例を追加 |
+
+---
 
 ## 利用上の注意
 
