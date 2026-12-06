@@ -17,7 +17,7 @@ concurrency:
 jobs:
   python-tests:
     name: python tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -42,7 +42,7 @@ jobs:
 
   ts-tests:
     name: typescript tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -69,7 +69,7 @@ jobs:
 
   zizmor:
     name: zizmor (workflow audit)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -83,7 +83,7 @@ jobs:
 
   gitleaks:
     name: gitleaks (secret scan)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       pull-requests: read   # PR イベントでは gitleaks-action が PR のコミット一覧を API で取得する
@@ -99,3 +99,21 @@ jobs:
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
           GITLEAKS_ENABLE_COMMENTS: false   # PR へのコメントには pull-requests: write が必要になるため無効化
           # 組織アカウントのリポジトリでは GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }} が必要
+
+  # 必須チェックを 1 つにまとめる集約ジョブ。ブランチ保護にはこのジョブだけを登録すればよい。
+  ci-status:
+    name: ci status
+    if: always()
+    needs: [python-tests, ts-tests, zizmor, gitleaks]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fail unless every required job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS"
+          if echo "$NEEDS" | grep -qE '"result": "(failure|cancelled|skipped)"'; then
+            echo "A required job did not succeed." >&2
+            exit 1
+          fi
