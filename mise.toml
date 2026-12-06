@@ -9,7 +9,7 @@ python = "3.14.10"
 uv = "0.13.10"
 node = "26.13.1"
 # examples/ts-api/package.json の packageManager と一致させること
-pnpm = "12.23.0"
+pnpm = "12.24.0"
 
 [env]
 # uv が mise の Python を使うようにする（uv 側で別の Python をダウンロードさせない）
