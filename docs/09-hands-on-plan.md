@@ -10,7 +10,7 @@
 ## 演習環境
 
 ```bash
-# Juice Shop v20.4.0（必ず 127.0.0.1 にバインド）
+# Juice Shop v20.5.0（必ず 127.0.0.1 にバインド）
 docker compose -f labs/docker-compose.yml up -d juice-shop
 
 # crAPI（手順は labs/crapi/README.md）
