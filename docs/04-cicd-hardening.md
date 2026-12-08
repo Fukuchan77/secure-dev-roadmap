@@ -52,7 +52,8 @@ gh api repos/$REPO/commits/<SHA>/branches-where-head --jq '.[].name'   # また�
 | [`ci.yml`](../.github/workflows/ci.yml) | push / PR | 実装例のテスト（Python・TypeScript）、zizmor、gitleaks |
 | [`sca.yml`](../.github/workflows/sca.yml) | PR / 毎週 | pip-audit（OSV）、pnpm audit |
 | [`dast.yml`](../.github/workflows/dast.yml) | 手動実行のみ | Juice Shop をサービスコンテナとして起動し、ZAP Baseline を実行 |
+| [`codeql.yml`](../.github/workflows/codeql.yml) | push / PR / 毎週 | CodeQL（javascript-typescript・python、`build-mode: none`）。public 化により code scanning が使える |
 
 ## OpenSSF Scorecard
 
-公開リポジトリなら `ossf/scorecard-action` で継続的に評価できます（結果の公開には public であることが必要です）。本リポジトリは private を想定しているため、ワークフローには含めていません。
+公開リポジトリなら `ossf/scorecard-action` で継続的に評価できます（結果の公開には public であることが必要です）。本リポジトリは 2026-12-07 に public になったため導入できますが、現時点ではワークフローに含めていません。
