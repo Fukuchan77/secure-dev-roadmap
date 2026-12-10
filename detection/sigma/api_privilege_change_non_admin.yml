@@ -27,7 +27,7 @@ detection:
         sc-status|re: '^2\d\d$'
     filter_admin_console:
         c-ip|cidr:
-            - '10.0.0.0/8'      # 管理コンソールの送信元に置き換える
+            - '198.51.100.0/24' # プレースホルダー（TEST-NET-2）。管理コンソールの送信元に置き換える。置き換えるまでは何も除外しない
     condition: selection_method and selection_path and selection_success and not filter_admin_console
 fields:
     - c-ip

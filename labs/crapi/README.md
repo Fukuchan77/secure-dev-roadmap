@@ -7,12 +7,21 @@ crAPI（completely ridiculous API）は、BOLA、BFLA、マスアサインメン
 docker-compose.yml を単体でダウンロードする旧手順から、**リポジトリの zip を取得して `deploy/docker` で起動する**手順に変わりました。docker compose 1.27.0 以上が必要です。
 
 ```bash
-curl -L -o /tmp/crapi.zip https://github.com/OWASP/crAPI/archive/refs/heads/main.zip
-unzip -q /tmp/crapi.zip -d /tmp && cd /tmp/crAPI-main/deploy/docker
+# 可変の main ブランチではなく、確認済みのコミットを取得して SHA-256 を照合する（サプライチェーン対策）
+CRAPI_SHA=700f03d12a392d9e408260b4beae72ed02a4a1a4
+CRAPI_ZIP_SHA256="<初回に取得して確認した値を記入>"   # 下の注を参照。未記入のままだと検証で止まる
+work="$(mktemp -d)"   # 予測可能な /tmp/crapi.zip ではなく、実行ごとの専用ディレクトリを使う
+curl -fsSL -o "$work/crapi.zip" "https://github.com/OWASP/crAPI/archive/${CRAPI_SHA}.zip"
+echo "${CRAPI_ZIP_SHA256}  $work/crapi.zip" | sha256sum -c - || { echo "checksum mismatch: stop" >&2; exit 1; }
+unzip -q "$work/crapi.zip" -d "$work" && cd "$work/crAPI-${CRAPI_SHA}/deploy/docker"
 docker compose pull
 docker compose -f docker-compose.yml --compatibility up -d
 # Web: http://127.0.0.1:8888   メール（MailHog）: http://127.0.0.1:8025
 ```
+
+- **固定したコミット**: `700f03d`（2026-12-10 時点の `main` の先頭）。上流を更新するときは、差分を確認してから `CRAPI_SHA` と `CRAPI_ZIP_SHA256` を一緒に更新します。
+- **ハッシュの記入**: 初回は、そのコミットの zip を取得して `sha256sum` の値をこのファイルに記入します。記入した値と一致しないアーカイブは使わないでください。
+- **イメージの固定**: compose が取得するイメージのタグは、起動前に `deploy/docker/` の compose と `.env`（`VERSION` など）を確認し、`latest` ではなくリリース版に固定してください。
 
 - 既定ではローカルホストにバインドされます。**`LISTEN_IP="0.0.0.0"` は、隔離されたネットワークの中でだけ**使ってください。
 - 停止するとき：`docker compose -f docker-compose.yml --compatibility down --volumes`
