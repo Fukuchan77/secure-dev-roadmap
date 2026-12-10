@@ -8,6 +8,8 @@ from secure_api.authz import (
     Forbidden,
     NotFound,
     Principal,
+    User,
+    UserRepository,
     apply_profile_update,
     change_user_role,
     clamp_limit,
@@ -20,6 +22,10 @@ ALICE = Principal(user_id="u1001", tenant_id="t1", roles=frozenset({"member"}))
 BOB = Principal(user_id="u1002", tenant_id="t1", roles=frozenset({"member"}))
 MALLORY_OTHER_TENANT = Principal(user_id="u1001", tenant_id="t2", roles=frozenset({"member"}))
 ADMIN = Principal(user_id="u9000", tenant_id="t1", roles=frozenset({"admin"}))
+
+
+def users() -> UserRepository:
+    return UserRepository([User("u1002", "t1"), User("u2001", "t2")])
 
 
 def repo() -> DocumentRepository:
@@ -75,6 +81,18 @@ class NoSqlInjectionTest(unittest.TestCase):
         with self.assertRaises(BadRequest):
             reject_operator_injection({"tags": [{"$regex": ".*"}]})
 
+    def test_top_level_operator_key_with_scalar_value_is_rejected(self) -> None:
+        with self.assertRaises(BadRequest):
+            reject_operator_injection({"$where": "this.password == 'x'"})
+
+    def test_top_level_operator_key_with_list_value_is_rejected(self) -> None:
+        with self.assertRaises(BadRequest):
+            reject_operator_injection({"$or": [{"a": 1}]})
+
+    def test_top_level_dotted_key_is_rejected(self) -> None:
+        with self.assertRaises(BadRequest):
+            reject_operator_injection({"profile.role": "admin"})
+
     def test_plain_values_pass(self) -> None:
         reject_operator_injection({"email": "a@example.com", "tags": ["x", "y"]})
 
@@ -95,10 +113,24 @@ class PagingTest(unittest.TestCase):
 class BflaTest(unittest.TestCase):
     def test_member_cannot_call_admin_function(self) -> None:
         with self.assertRaises(Forbidden):
-            change_user_role(ALICE, "u1002", "admin")
+            change_user_role(ALICE, users(), "u1002", "admin")
 
     def test_admin_can_call(self) -> None:
-        self.assertEqual(change_user_role(ADMIN, "u1002", "admin")["role"], "admin")
+        self.assertEqual(change_user_role(ADMIN, users(), "u1002", "admin")["role"], "admin")
+
+    def test_admin_cannot_change_role_in_other_tenant(self) -> None:
+        # u2001 は存在するが t2 のユーザー。t1 の管理者からは「存在しない」のと区別できない
+        with self.assertRaises(NotFound) as other_tenant:
+            change_user_role(ADMIN, users(), "u2001", "admin")
+        with self.assertRaises(NotFound) as missing:
+            change_user_role(ADMIN, users(), "u7777", "admin")
+        self.assertEqual(str(other_tenant.exception), str(missing.exception))
+
+    def test_log_line_escapes_control_characters(self) -> None:
+        hostile = UserRepository([User("u1002\nFAKE level=ERROR", "t1")])
+        with self.assertLogs("secure_api.authz", level="INFO") as captured:
+            change_user_role(ADMIN, hostile, "u1002\nFAKE level=ERROR", "member")
+        self.assertNotIn("\n", captured.records[0].getMessage())
 
     def test_fail_closed_when_check_raises(self) -> None:
         class Broken:
@@ -109,7 +141,7 @@ class BflaTest(unittest.TestCase):
                 raise RuntimeError("identity provider unavailable")
 
         with self.assertRaises(Forbidden):
-            change_user_role(Broken(), "u1002", "admin")  # type: ignore[arg-type]
+            change_user_role(Broken(), users(), "u1002", "admin")  # type: ignore[arg-type]
 
     def test_empty_role_declaration_is_a_programming_error(self) -> None:
         with self.assertRaises(ValueError):

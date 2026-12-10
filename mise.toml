@@ -125,8 +125,11 @@ depends = ["audit:py", "audit:ts"]
 description = "Audit the Python example with pip-audit (OSV) against uv.lock"
 dir = "examples/python-api"
 run = """
-uv export --locked --format requirements-txt --no-emit-project -o "${TMPDIR:-/tmp}/secure-api-requirements.txt" --quiet
-uvx --from 'pip-audit==2.10.1' pip-audit -r "${TMPDIR:-/tmp}/secure-api-requirements.txt" --require-hashes --disable-pip -s osv --desc on --progress-spinner off
+# 共有 /tmp 上の固定パスを避け、実行ごとに 0700 の一時ディレクトリを使う
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+uv export --locked --format requirements-txt --no-emit-project -o "$tmp/requirements.txt" --quiet
+uvx --from 'pip-audit==2.10.1' pip-audit -r "$tmp/requirements.txt" --require-hashes --disable-pip -s osv --desc on --progress-spinner off
 """
 
 [tasks."audit:ts"]

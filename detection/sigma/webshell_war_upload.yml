@@ -33,8 +33,9 @@ detection:
             - 'pwd='
     filter_deploy_hosts:
         c-ip|cidr:
-            - '10.0.0.0/8'      # 正規のデプロイ元に置き換える
-    condition: (selection_deploy or selection_war_put or selection_jsp_cmd) and not filter_deploy_hosts
+            - '192.0.2.0/24'    # プレースホルダー（TEST-NET-1）。正規のデプロイ元に置き換える。置き換えるまでは何も除外しない
+    # デプロイ元の除外は WAR のデプロイにだけ適用する。JSP 経由のコマンド実行は、送信元がデプロイ元でも検知する
+    condition: selection_jsp_cmd or ((selection_deploy or selection_war_put) and not filter_deploy_hosts)
 fields:
     - c-ip
     - cs-method

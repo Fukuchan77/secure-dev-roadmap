@@ -10,6 +10,7 @@ FastAPI への組み込み例は fastapi_app.py を参照してください。
 - API5  BFLA  : requires_role() で関数単位にロールを宣言する（デフォルトは拒否）
 - A10:2025    : 認可判定で例外が起きたら必ず拒否する（fail-closed）
 - NoSQLi      : reject_operator_injection() で演算子オブジェクトの混入を拒否する
+- API1/API5   : change_user_role() で対象ユーザーをテナントで絞って取得する（テナント横断の権限変更を防ぐ）
 """
 
 from __future__ import annotations
@@ -56,6 +57,24 @@ class Document:
     owner_id: str
     tenant_id: str
     title: str
+
+
+@dataclass(frozen=True)
+class User:
+    user_id: str
+    tenant_id: str
+    role: str = "member"
+
+
+class UserRepository:
+    """デモ用のインメモリ実装。実際の DB でも「テナントで絞り込む」ことは同じです。"""
+
+    def __init__(self, users: list[User]) -> None:
+        self._users = {(u.tenant_id, u.user_id): u for u in users}
+
+    def find_in_tenant(self, user_id: str, *, tenant_id: str) -> User | None:
+        # SQL なら: SELECT ... FROM users WHERE id = :id AND tenant_id = :tenant
+        return self._users.get((tenant_id, user_id))
 
 
 class DocumentRepository:
@@ -130,17 +149,21 @@ def clamp_limit(requested: Any, *, default: int = 20, maximum: int = MAX_PAGE_SI
 def reject_operator_injection(payload: Mapping[str, Any]) -> None:
     """文字列や数値を期待する箇所に、{"$ne": null} のようなオブジェクトや "$" で始まるキーが来たら拒否する。"""
 
+    def check_key(key: Any, path: str) -> None:
+        if isinstance(key, str) and (key.startswith("$") or "." in key):
+            raise BadRequest(f"operator-like key not allowed at {path}.{key}")
+
     def walk(value: Any, path: str) -> None:
         if isinstance(value, Mapping):
             for k, v in value.items():
-                if isinstance(k, str) and (k.startswith("$") or "." in k):
-                    raise BadRequest(f"operator-like key not allowed at {path}.{k}")
+                check_key(k, path)
                 walk(v, f"{path}.{k}")
         elif isinstance(value, (list, tuple)):
             for i, v in enumerate(value):
                 walk(v, f"{path}[{i}]")
 
     for key, value in payload.items():
+        check_key(key, "")  # トップレベルのキー自体も検査する（{"$where": "..."} のようなスカラー値でも拒否）
         if isinstance(value, Mapping):
             raise BadRequest(f"object value not allowed for scalar field: {key}")
         walk(value, key)
@@ -172,8 +195,17 @@ def requires_role(*required: str) -> Callable[[F], F]:
 
 
 @requires_role("admin")
-def change_user_role(principal: Principal, target_user_id: str, new_role: str) -> dict[str, str]:
+def change_user_role(principal: Principal, users: UserRepository, target_user_id: str, new_role: str) -> dict[str, str]:
+    """管理者でも、自分のテナントのユーザーのロールしか変更できない。
+
+    機能単位の認可（BFLA。requires_role）に加えて、対象オブジェクトの認可（BOLA）を行う。
+    別テナントのユーザーは「存在しない」のと区別させない（NotFound）。
+    """
     if new_role not in {"member", "admin"}:
         raise BadRequest("unknown role")
-    log.info("role change by=%s target=%s role=%s", principal.user_id, target_user_id, new_role)
-    return {"user_id": target_user_id, "role": new_role}
+    target = users.find_in_tenant(target_user_id, tenant_id=principal.tenant_id)
+    if target is None:
+        raise NotFound("user not found")
+    # %r で出力し、ID に改行などが含まれてもログを偽造させない（CWE-117）
+    log.info("role change by=%r target=%r role=%r", principal.user_id, target.user_id, new_role)
+    return {"user_id": target.user_id, "role": new_role}

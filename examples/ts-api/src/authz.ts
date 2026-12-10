@@ -21,6 +21,25 @@ export interface Document {
   readonly title: string;
 }
 
+export interface User {
+  readonly userId: string;
+  readonly tenantId: string;
+  readonly role: string;
+}
+
+export class UserRepository {
+  readonly #users: Map<string, User>;
+
+  constructor(users: readonly User[]) {
+    this.#users = new Map(users.map((u) => [`${u.tenantId}\u0000${u.userId}`, u]));
+  }
+
+  /** ID だけでなくテナントを検索条件に含める（SQL なら WHERE id = :id AND tenant_id = :tenant）。 */
+  findInTenant(userId: string, tenantId: string): User | undefined {
+    return this.#users.get(`${tenantId}\u0000${userId}`);
+  }
+}
+
 export class DocumentRepository {
   readonly #docs: Map<string, Document>;
 
@@ -81,6 +100,8 @@ export function rejectOperatorInjection(payload: Readonly<Record<string, unknown
     }
   };
   for (const [key, value] of Object.entries(payload)) {
+    // トップレベルのキー自体も検査する（{ $where: "..." } のようなスカラー値でも拒否）
+    if (key.startsWith("$") || key.includes(".")) throw new BadRequest(`operator-like key not allowed at .${key}`);
     if (value !== null && typeof value === "object" && !Array.isArray(value)) {
       throw new BadRequest(`object value not allowed for scalar field: ${key}`);
     }
@@ -106,7 +127,16 @@ export function requiresRole<A extends unknown[], R>(
   };
 }
 
-export const changeUserRole = requiresRole(["admin"], (_p: Principal, targetUserId: string, newRole: string) => {
-  if (newRole !== "member" && newRole !== "admin") throw new BadRequest("unknown role");
-  return { userId: targetUserId, role: newRole };
-});
+/**
+ * 管理者でも、自分のテナントのユーザーのロールしか変更できない（機能単位の BFLA に加えて、対象オブジェクトの認可）。
+ * 別テナントのユーザーは「存在しない」のと区別させない（NotFound）。
+ */
+export const changeUserRole = requiresRole(
+  ["admin"],
+  (p: Principal, users: UserRepository, targetUserId: string, newRole: string) => {
+    if (newRole !== "member" && newRole !== "admin") throw new BadRequest("unknown role");
+    const target = users.findInTenant(targetUserId, p.tenantId);
+    if (!target) throw new NotFound("user not found");
+    return { userId: target.userId, role: newRole };
+  },
+);
