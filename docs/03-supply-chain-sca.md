@@ -65,8 +65,14 @@ uv export --format requirements-txt -o requirements.txt && uvx pip-audit -r requ
 | 用途 | ツール | 注意 |
 |---|---|---|
 | 多言語の SCA | OSV-Scanner（`google/osv-scanner-action`） | – |
-| 依存の自動更新 | Dependabot（`cooldown` を設定）、Renovate（`minimumReleaseAge`） | 公開直後の版を避けるため、**7日程度のクールダウン**を推奨 |
+| 依存の自動更新 | Dependabot（`cooldown` を設定）、Renovate（`minimumReleaseAge`） | 公開直後の版を避けるため、**3日程度のクールダウン**を推奨（公開された悪性版の多くは数時間〜十数時間で取り下げられる。7日は最も保守的な選択） |
 | SBOM | `pnpm sbom`、Syft、CycloneDX / SPDX | 生成した SBOM はリリース成果物と一緒に保管する |
 | コンテナ・IaC | Trivy、Checkov | ⚠ **Trivy は 2026-03 に侵害歴があります**（v0.69.4 と Action のタグ書き換え）。使い続ける場合は、修正後の版を SHA またはダイジェストで固定し、2026-03-19〜20 の CI 実行ログを監査してください |
+
+クールダウンは次の3点で揃えます（[hub の方針](https://github.com/Fukuchan77/vaz-agentic-ai-next/blob/main/docs/dependency-policy.md)と同じ考え方）。
+
+- pnpm の `minimumReleaseAge`（4320分）、uv の `exclude-newer`（3 days）、Dependabot の `cooldown.default-days`（3）。
+- Dependabot の security updates は cooldown の対象外です。一方、pnpm と uv のネイティブ設定は修正版も止めます。緊急の修正は `minimumReleaseAgeExclude` / `exclude-newer-package` で対象パッケージだけを、期限とコメントつきで例外にし、導入後に外します。
+- クールダウンはタイポスクワットや長期潜伏型の侵害には効きません。`trustPolicy: no-downgrade` や `strictDepBuilds` と併用します。
 
 本リポジトリの [`sca.yml`](../.github/workflows/sca.yml) で pip-audit と pnpm audit を実行しています。
