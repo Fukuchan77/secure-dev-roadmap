@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Path, Query
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from secure_api.authz import (
@@ -25,15 +25,21 @@ from secure_api.authz import (
     Forbidden,
     NotFound,
     Principal,
+    User,
+    UserRepository,
     change_user_role,
     get_document,
 )
 
-app = FastAPI(title="secure-api-example", docs_url=None, redoc_url=None)  # 本番では対話型ドキュメントを公開しない
+# 本番では対話型ドキュメントを公開しない。/openapi.json も ZAP の API スキャン用に公開しているだけなので、
+# 本番では openapi_url=None にするか、認証の内側に置く
+app = FastAPI(title="secure-api-example", docs_url=None, redoc_url=None)
 
 _repo = DocumentRepository(
     [Document("8971", "u1001", "t1", "alice secret"), Document("8972", "u1002", "t1", "bob secret")]
 )
+
+_users = UserRepository([User("u1001", "t1"), User("u1002", "t1"), User("u2001", "t2")])
 
 # デモ用のトークン表。実際には JWT を検証する（alg を固定し、iss/aud/exp を検証する。RFC 8725）
 _TOKENS = {
@@ -90,11 +96,16 @@ def update_me(body: ProfileUpdate, principal: Annotated[Principal, Depends(curre
 
 @app.put("/api/admin/users/{user_id}/role")
 def put_role(
-    user_id: str, body: RoleChange, principal: Annotated[Principal, Depends(current_principal)]
+    # 許可する文字を絞る（改行などの制御文字をログやストアに渡さない）
+    user_id: Annotated[str, Path(pattern=r"^u[0-9]+$")],
+    body: RoleChange,
+    principal: Annotated[Principal, Depends(current_principal)],
 ) -> dict[str, str]:
     try:
-        return change_user_role(principal, user_id, body.role)
+        return change_user_role(principal, _users, user_id, body.role)
     except Forbidden:
         raise HTTPException(status_code=403, detail="forbidden") from None
+    except NotFound:
+        raise HTTPException(status_code=404, detail="not found") from None
     except BadRequest:
         raise HTTPException(status_code=400, detail="bad request") from None
