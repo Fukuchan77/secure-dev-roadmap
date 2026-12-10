@@ -5,5 +5,6 @@ useDefault = true
 [[allowlists]]
 description = "labs/crapi/README.md の固定した crAPI コミット SHA（公開された git のハッシュで、認証情報ではない）"
 condition = "AND"
+regexTarget = "line"
 paths = ['''^labs/crapi/README\.md$''']
-regexes = ['''CRAPI_SHA=[0-9a-f]{40}''']
+regexes = ['''^\s*CRAPI_SHA=[0-9a-f]{40}\s*$''']
