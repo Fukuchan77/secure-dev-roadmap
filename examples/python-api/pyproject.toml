@@ -20,8 +20,8 @@ dev = [
 [tool.uv]
 # パッケージとしてはビルドしない（実装例を uv run で動かすだけ）
 package = false
-# 公開から7日未満の版を解決しない（pnpm の minimumReleaseAge / Dependabot の cooldown と揃える）
-exclude-newer = "7 days"
+# 公開から3日未満の版を解決しない（pnpm の minimumReleaseAge / Dependabot の cooldown と揃える）
+exclude-newer = "3 days"
 
 # --- ruff（lint と format）。mise run lint / mise run format から呼ぶ ---------------
 [tool.ruff]

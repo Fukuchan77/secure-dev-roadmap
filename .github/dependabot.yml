@@ -1,5 +1,5 @@
 # 依存と Action の自動更新。cooldown で公開直後の版を避ける（Shai-Hulud 型の攻撃対策）
-# クールダウンは pnpm の minimumReleaseAge（10080分）と uv の exclude-newer（7 days）に揃えて7日にする。
+# クールダウンは pnpm の minimumReleaseAge（4320分）と uv の exclude-newer（3 days）に揃えて3日にする。
 # これより短いと、pnpm / uv が解決を拒否する版の PR が作られる。
 #
 # 対象外: mise.toml のランタイム（Python / uv / Node / pnpm）は Dependabot が読めないため、
@@ -11,7 +11,7 @@ updates:
     schedule:
       interval: weekly
     cooldown:
-      default-days: 7
+      default-days: 3
     groups:
       actions:
         patterns: ["*"]
@@ -24,7 +24,7 @@ updates:
     schedule:
       interval: weekly
     cooldown:
-      default-days: 7
+      default-days: 3
     groups:
       python-minor-and-patch:
         update-types: ["minor", "patch"]
@@ -37,7 +37,7 @@ updates:
     schedule:
       interval: weekly
     cooldown:
-      default-days: 7
+      default-days: 3
     groups:
       ts-dev-tooling:
         dependency-type: development
@@ -50,6 +50,6 @@ updates:
     schedule:
       interval: weekly
     cooldown:
-      default-days: 7
+      default-days: 3
     commit-message:
       prefix: "lab"
