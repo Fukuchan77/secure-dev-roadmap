@@ -79,8 +79,18 @@ describe("API5 BFLA / fail-closed", () => {
   it("member cannot change roles", () =>
     assert.throws(() => changeUserRole(alice, users(), "u1002", "admin"), Forbidden));
   it("admin can change roles", () => assert.equal(changeUserRole(admin, users(), "u1002", "admin").role, "admin"));
-  it("admin cannot change a role in another tenant", () =>
-    assert.throws(() => changeUserRole(admin, users(), "u2001", "admin"), NotFound));
+  it("another tenant's user is indistinguishable from a missing one", () => {
+    const messageOf = (id: string): string => {
+      try {
+        changeUserRole(admin, users(), id, "admin");
+      } catch (e) {
+        assert.ok(e instanceof NotFound);
+        return e.message;
+      }
+      return assert.fail("expected NotFound");
+    };
+    assert.equal(messageOf("u2001"), messageOf("u7777"));
+  });
   it("denies when the role check throws", () => {
     const broken = {
       userId: "x",
