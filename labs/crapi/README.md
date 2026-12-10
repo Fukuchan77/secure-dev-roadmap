@@ -10,20 +10,24 @@ docker-compose.yml を単体でダウンロードする旧手順から、**リ�
 # サブシェルで実行する。途中で失敗したら、そこで止まり、元のディレクトリで docker compose を動かさない
 (
   set -eu
-  # 可変の main ブランチではなく、確認済みのコミットを取得して SHA-256 を照合する（サプライチェーン対策）
+  # 可変の main ブランチではなく、確認済みのコミットをチェックアウトする（サプライチェーン対策）。
+  # git はオブジェクトの ID（コミットのハッシュ）でデータを検証するので、別のハッシュを記入する必要はない
   CRAPI_SHA=700f03d12a392d9e408260b4beae72ed02a4a1a4
-  CRAPI_ZIP_SHA256="<初回に取得して確認した値を記入>"   # 下の注を参照
-  case "$CRAPI_ZIP_SHA256" in *[!0-9a-f]* | "") echo "CRAPI_ZIP_SHA256 が未記入です。下の注を参照" >&2; exit 1;; esac
-  work="$(mktemp -d)"   # 予測可能な /tmp/crapi.zip ではなく、実行ごとの専用ディレクトリを使う
-  curl -fsSL -o "$work/crapi.zip" "https://github.com/OWASP/crAPI/archive/${CRAPI_SHA}.zip"
-  echo "${CRAPI_ZIP_SHA256}  $work/crapi.zip" | sha256sum -c -
-  unzip -q "$work/crapi.zip" -d "$work"
-  cd "$work/crAPI-${CRAPI_SHA}/deploy/docker"
+  work="$(mktemp -d)"   # 予測可能な /tmp ではなく、実行ごとの専用ディレクトリを使う
+  git clone --quiet --filter=blob:none --no-checkout https://github.com/OWASP/crAPI.git "$work/crAPI"
+  cd "$work/crAPI"
+  git checkout --quiet --detach "$CRAPI_SHA"
+  test "$(git rev-parse HEAD)" = "$CRAPI_SHA"   # 念のため、固定したコミットであることを確認する
+  cd deploy/docker
   docker compose pull
   docker compose -f docker-compose.yml --compatibility up -d
 )
 # Web: http://127.0.0.1:8888   メール（MailHog）: http://127.0.0.1:8025
 ```
+
+- **固定したコミット**: `700f03d`（2026-12-10 時点の `main` の先頭）。上流を更新するときは、差分を確認してから `CRAPI_SHA` を更新します。
+- **git が検証すること**: コミットのハッシュは内容から決まるので、指定した SHA と異なる内容は取得できません（SHA-1 の衝突は現実的な攻撃経路ではなく、zip の取得手順よりも検証が確実です）。
+- **イメージの固定**: compose が取得するイメージのタグは、起動前に `deploy/docker/` の compose と `.env`（`VERSION` など）を確認し、`latest` ではなくリリース版に固定してください。
 
 - **固定したコミット**: `700f03d`（2026-12-10 時点の `main` の先頭）。上流を更新するときは、差分を確認してから `CRAPI_SHA` と `CRAPI_ZIP_SHA256` を一緒に更新します。
 - **ハッシュの記入**: 初回は、そのコミットの zip を取得して `sha256sum` の値をこのファイルに記入します。記入した値と一致しないアーカイブは使わず、未記入のままでは起動しません。
