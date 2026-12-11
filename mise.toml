@@ -7,9 +7,9 @@
 [tools]
 python = "3.14.10"
 uv = "0.13.13"
-node = "26.14.0"
+node = "26.15.0"
 # examples/ts-api/package.json の packageManager と一致させること
-pnpm = "12.26.0"
+pnpm = "12.28.0"
 # 追加スキャナー（ローカルの /dependency-security-refresh などが mise のシム経由で呼ぶ）。
 # 版を固定しないとシムが解決できないため、ここで公開から3日以上経った版に固定する
 osv-scanner = "2.7.1"
