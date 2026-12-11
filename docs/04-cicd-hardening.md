@@ -52,7 +52,7 @@ gh api repos/$REPO/commits/<SHA>/branches-where-head --jq '.[].name'   # また�
 | [`ci.yml`](../.github/workflows/ci.yml) | push / PR | 実装例のテスト（Python・TypeScript）、zizmor、gitleaks |
 | [`sca.yml`](../.github/workflows/sca.yml) | PR / 毎週 | pip-audit（OSV）、pnpm audit |
 | [`dast.yml`](../.github/workflows/dast.yml) | 手動実行のみ | Juice Shop をサービスコンテナとして起動し、ZAP Baseline を実行 |
-| [`codeql.yml`](../.github/workflows/codeql.yml) | push / PR / 毎週 | CodeQL（javascript-typescript・python、`build-mode: none`）。public 化により code scanning が使える |
+| [`codeql.yml`](../.github/workflows/codeql.yml) | push / PR / 毎週 | CodeQL（javascript-typescript・python・actions、`build-mode: none`）。public 化により code scanning が使える |
 
 ## OpenSSF Scorecard
 
