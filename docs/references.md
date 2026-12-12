@@ -59,7 +59,7 @@
 |---|---|---|---|
 | [pypa/pip-audit](https://github.com/pypa/pip-audit) | Python の SCA | 2026-09-25 | v2.10.1 |
 | [astral-sh/uv](https://github.com/astral-sh/uv) | `uv audit`（プレビュー） | 2026-10-11 | ⚠ 偽陰性のバグ報告あり（#22102） |
-| [pnpm/pnpm](https://github.com/pnpm/pnpm) | audit・sbom・クールダウン | 2026-10-11 | 12.12.x（npm の `latest` は 11 系） |
+| [pnpm/pnpm](https://github.com/pnpm/pnpm) | audit・sbom・クールダウン | 2026-12-12 | npm の `latest` は 12.29.0。本リポジトリは 3 日クールダウンのため 12.28.0 に固定 |
 | [google/osv-scanner](https://github.com/google/osv-scanner) | 多言語の SCA | 2026-10-09 | Action：`google/osv-scanner-action` v2.6.0 |
 | [anchore/syft](https://github.com/anchore/syft) / [anchore/grype](https://github.com/anchore/grype) | SBOM 生成と脆弱性照合 | 2026-10-09 | – |
 | [renovatebot/renovate](https://github.com/renovatebot/renovate) | 依存の自動更新 | 2026-10-10 | `minimumReleaseAge` を設定する |
@@ -69,7 +69,7 @@
 | リポジトリ | 用途 | 最終コミット | 備考 |
 |---|---|---|---|
 | [semgrep/semgrep](https://github.com/semgrep/semgrep) | SAST | 2026-10-07 | – |
-| [github/codeql](https://github.com/github/codeql) | SAST（クエリ群） | 2026-10-09 | private リポジトリでは GitHub Advanced Security が必要 |
+| [github/codeql](https://github.com/github/codeql) | SAST（クエリ群） | 2026-12-12 | public リポジトリでは無料。本リポジトリは public 化（2026-12-07）後に `codeql.yml` で導入済み（private では GitHub Advanced Security が必要） |
 | [gitleaks/gitleaks](https://github.com/gitleaks/gitleaks) | シークレット検知 | 2026-07-22 | Action v3.0.0。組織アカウントではライセンスキーが必要 |
 | [trufflesecurity/trufflehog](https://github.com/trufflesecurity/trufflehog) | シークレット検知（有効性も検証） | 2026-10-09 | – |
 | [aquasecurity/trivy](https://github.com/aquasecurity/trivy) | コンテナ・IaC | 2026-10-09 | ⚠ **2026-03 に侵害歴あり**（GHSA-69fq-xp46-6x23）。修正後の版を SHA またはダイジェストで固定する |
